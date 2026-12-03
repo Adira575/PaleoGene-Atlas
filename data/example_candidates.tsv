@@ -1,0 +1,4 @@
+gene_id	gene_name	orthology_confidence	sequence_identity	trait_support	evidence_quality	evidence_source
+SYN001	Example_gene_A	0.92	87	0.65	0.8	SYNTHETIC_EXAMPLE_ONLY
+SYN002	Example_gene_B	0.75	72	0.9	0.55	SYNTHETIC_EXAMPLE_ONLY
+SYN003	Example_gene_C	0.4	48	0.3	0.7	SYNTHETIC_EXAMPLE_ONLY
