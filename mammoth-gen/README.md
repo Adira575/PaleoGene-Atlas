@@ -84,3 +84,32 @@ The manuscript is a draft, not an automatically validated paper. Check every acc
 
 ## Reproducibility
 Record the repository commit, input manifests, exact accession versions, retrieval date, primary source, container build, tool versions and parameters. GitHub Actions CI checks Python syntax and unit tests; it does not validate biological conclusions.
+
+
+## Local Streamlit dashboard (Windows via WSL2)
+
+The optional dashboard provides a browser interface for uploading reviewed accession manifests, launching the existing comparative workflow, and inspecting output tables and figures. It does **not** replace BLASTP or MAFFT; those command-line tools must be installed and on PATH.
+
+### Recommended local setup
+
+Use the existing Conda environment because `environment.yml` includes Python, BLAST+, MAFFT and the Python dependencies:
+
+```bash
+# From mammoth-gen/
+conda env create -f environment.yml -n mammoth-gen
+conda activate mammoth-gen
+python -m pip install -r requirements-streamlit.txt
+streamlit run app.py
+```
+
+Open the local URL printed by Streamlit (normally http://localhost:8501) in your Windows browser. Keep the Ubuntu terminal running while using the dashboard.
+
+If Conda is not installed, install Miniforge in Ubuntu first: https://github.com/conda-forge/miniforge
+
+### Important scientific constraints
+
+- The accession manifest must contain verified **protein accession IDs**, not BioProject or SRA project IDs.
+- The current analysis requires exactly two taxa and uses reciprocal-best-hit BLASTP as a candidate orthology heuristic.
+- The candidate ranking is a transparent heuristic, not a probability or evidence of adaptive causality.
+- The dashboard does not authenticate ancient DNA or infer a complete mammoth nuclear genome.
+- No biological conclusions should be reported until inputs, provenance, outputs and methods have been independently reviewed.
