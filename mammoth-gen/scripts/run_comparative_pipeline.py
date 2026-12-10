@@ -30,7 +30,7 @@ def fetch_records(rows, outdir, email):
         if len(rec.seq)==0: raise ValueError(f"Empty sequence for {acc}")
         species=row["species"].strip()
         gene=row["gene_name"].strip()
-        safe="|".join(re.sub(r"[^A-Za-z0-9_.-]","_",x) for x in (species,gene,acc))
+        safe="__".join(re.sub(r"[^A-Za-z0-9_.-]","_",x) for x in (species,gene,acc))
         rec.id=safe; rec.name=safe; rec.description=f"{species} {gene} {acc}"
         records.append((species,gene,rec))
         provenance.append({"species":species,"gene_name":gene,"protein_accession":acc,
@@ -51,7 +51,7 @@ def blast_reciprocal(records,outdir):
     fasta={s:seqdir/(re.sub(r"[^A-Za-z0-9_.-]","_",s)+".faa") for s in species}
     dbdir=outdir/"blastdb"; dbdir.mkdir(exist_ok=True)
     for s in species:
-        run(["makeblastdb","-in",str(fasta[s]),"-dbtype","prot","-out",str(dbdir/safe_name(s))],stdout=subprocess.DEVNULL)
+        run(["makeblastdb","-parse_seqids","-in",str(fasta[s]),"-dbtype","prot","-out",str(dbdir/safe_name(s))],stdout=subprocess.DEVNULL)
     hits={}
     for q,t in [(species[0],species[1]),(species[1],species[0])]:
         out=outdir/f"blast_{safe_name(q)}_vs_{safe_name(t)}.tsv"
@@ -115,7 +115,7 @@ def rank_candidates(pairs,alignstats,traits,outdir):
     pair_by_gene={}
     # Pair records are mapped to gene symbols using the sequence ID format species|gene|accession.
     for p in pairs:
-        parts=p["protein_a"].split("|")
+        parts=p["protein_a"].split("__")
         gene=parts[1] if len(parts)>1 else p["protein_a"]
         pair_by_gene[gene]=p
     align_by_pair={(x["protein_a"],x["protein_b"]):x for x in alignstats}
@@ -128,9 +128,9 @@ def rank_candidates(pairs,alignstats,traits,outdir):
         orthology=1.0 if pair else None
         trait_support=parse_optional(t.get("trait_support",""))
         quality=parse_optional(t.get("evidence_quality",""))
-        fields={"orthology_confidence":orthology,"sequence_identity":identity,
+        fields={"rbh_support":orthology,"sequence_identity":identity,
                 "trait_support":trait_support,"evidence_quality":quality}
-        weights={"orthology_confidence":0.30,"sequence_identity":0.20,
+        weights={"rbh_support":0.30,"sequence_identity":0.20,
                  "trait_support":0.30,"evidence_quality":0.20}
         den=sum(weights[k] for k,v in fields.items() if v is not None)
         score=sum(weights[k]*v for k,v in fields.items() if v is not None)/den if den else None
@@ -203,7 +203,7 @@ def generate_manuscript(outdir, audit, variants, alignstats, ranked):
         "",
         "## Evidence prioritization",
         "",
-        "Candidate evidence scores combine reciprocal-hit support, pairwise sequence identity and curator-provided trait/evidence values using a transparent weighted mean over available fields. Missing fields are reported. Scores are heuristic summaries, not probabilities or estimates of causal effects.",
+        "Candidate evidence scores combine reciprocal-best-hit (RBH) presence as a binary support indicator, pairwise sequence identity and curator-provided trait/evidence values using a transparent weighted mean over available fields. Missing fields are reported. Scores are heuristic summaries, not probabilities or estimates of causal effects.",
         "",
         "# Results",
         "",
@@ -211,7 +211,7 @@ def generate_manuscript(outdir, audit, variants, alignstats, ranked):
         "",
         "## Candidate evidence ranking",
         "",
-        "| Gene | Trait | Orthology | Identity | Trait support | Evidence quality | Heuristic score |",
+        "| Gene | Trait | RBH support | Identity | Trait support | Evidence quality | Heuristic score |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
     for _, row in ranked.iterrows():
@@ -219,7 +219,7 @@ def generate_manuscript(outdir, audit, variants, alignstats, ranked):
             return "NA" if pd.isna(v) else f"{float(v):.3f}"
         lines.append("| " + " | ".join([
             str(row.get("gene_name","")), str(row.get("trait","")).replace("|","/"),
-            fmt(row.get("orthology_confidence")), fmt(row.get("sequence_identity")),
+            fmt(row.get("rbh_support")), fmt(row.get("sequence_identity")),
             fmt(row.get("trait_support")), fmt(row.get("evidence_quality")),
             fmt(row.get("evidence_score"))
         ]) + " |")
