@@ -1,0 +1,27 @@
+name: Mammoth-GEN CI
+on:
+  push:
+    paths:
+      - "mammoth-gen/**"
+      - ".github/workflows/mammoth-gen-ci.yml"
+  pull_request:
+    paths:
+      - "mammoth-gen/**"
+      - ".github/workflows/mammoth-gen-ci.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mammoth-gen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: mammoth-gen/environment.yml
+          cache-environment: true
+      - name: Syntax-check scripts
+        run: python -m py_compile scripts/*.py
+      - name: Run unit tests
+        run: pytest -q
