@@ -1,0 +1,14 @@
+name: base
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - biopython=1.83
+  - pandas=2.2
+  - matplotlib=3.8
+  - requests=2.32
+  - mafft=7.525
+  - blast=2.16
+  - entrez-direct=22.4
+  - pytest=8.2
