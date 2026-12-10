@@ -5,8 +5,12 @@ params.traits = params.traits ?: "${projectDir}/data/candidate_traits.tsv"
 params.email = params.email ?: System.getenv('NCBI_EMAIL')
 params.outdir = params.outdir ?: "${projectDir}"
 
+if (!params.email) {
+    throw new IllegalArgumentException("Set --email YOUR_EMAIL or NCBI_EMAIL for NCBI Entrez.")
+}
+
 process RUN_COMPARATIVE_PIPELINE {
-    tag "NCBI accession retrieval, BLASTP, MAFFT and evidence reporting"
+    tag "NCBI retrieval, BLASTP, MAFFT and evidence reporting"
     container 'mammoth-gen:local'
     publishDir "${params.outdir}", mode: 'copy'
 
@@ -19,9 +23,6 @@ process RUN_COMPARATIVE_PIPELINE {
     path 'results'
 
     script:
-    if (!params.email) {
-        throw new IllegalArgumentException("Set --email YOUR_EMAIL or NCBI_EMAIL for NCBI Entrez.")
-    }
     """
     python ${pipeline_script} \
       --accessions ${accessions} \
