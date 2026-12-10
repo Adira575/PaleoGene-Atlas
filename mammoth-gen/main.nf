@@ -1,31 +1,39 @@
 nextflow.enable.dsl=2
 
-// MVP: reproducible evidence ranking on a curated TSV.
-// This is not yet a raw-read or full comparative-sequence pipeline.
-params.candidates = params.candidates ?: "${projectDir}/data/candidate_evidence.example.tsv"
-params.outdir = params.outdir ?: "${projectDir}/results"
+params.accessions = params.accessions ?: "${projectDir}/data/accessions.tsv"
+params.traits = params.traits ?: "${projectDir}/data/candidate_traits.tsv"
+params.email = params.email ?: System.getenv('NCBI_EMAIL')
+params.outdir = params.outdir ?: "${projectDir}"
 
-process RANK_CANDIDATES {
-    tag "candidate evidence ranking"
-    container 'python:3.12-slim'
+process RUN_COMPARATIVE_PIPELINE {
+    tag "NCBI accession retrieval, BLASTP, MAFFT and evidence reporting"
+    container 'mammoth-gen:local'
     publishDir "${params.outdir}", mode: 'copy'
 
     input:
-    path candidates
-    path rank_script
+    path accessions
+    path traits
+    path pipeline_script
 
     output:
-    path 'ranked_candidates.tsv'
-    path 'ranking_audit.json'
+    path 'results'
 
     script:
+    if (!params.email) {
+        throw new IllegalArgumentException("Set --email YOUR_EMAIL or NCBI_EMAIL for NCBI Entrez.")
+    }
     """
-    python ${rank_script} --input ${candidates} --output ranked_candidates.tsv --audit ranking_audit.json
+    python ${pipeline_script} \
+      --accessions ${accessions} \
+      --traits ${traits} \
+      --email '${params.email}' \
+      --outdir results
     """
 }
 
 workflow {
-    candidates_ch = Channel.fromPath(params.candidates, checkIfExists: true)
-    rank_script_ch = Channel.value(file("${projectDir}/scripts/rank_candidates.py"))
-    RANK_CANDIDATES(candidates_ch, rank_script_ch)
+    accessions_ch = Channel.fromPath(params.accessions, checkIfExists: true)
+    traits_ch = Channel.fromPath(params.traits, checkIfExists: true)
+    script_ch = Channel.value(file("${projectDir}/scripts/run_comparative_pipeline.py"))
+    RUN_COMPARATIVE_PIPELINE(accessions_ch, traits_ch, script_ch)
 }
