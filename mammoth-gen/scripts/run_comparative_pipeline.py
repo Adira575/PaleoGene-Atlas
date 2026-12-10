@@ -30,7 +30,7 @@ def fetch_records(rows, outdir, email):
         if len(rec.seq)==0: raise ValueError(f"Empty sequence for {acc}")
         species=row["species"].strip()
         gene=row["gene_name"].strip()
-        safe=re.sub(r"[^A-Za-z0-9_.-]","_",f"{species}|{gene}|{acc}")
+        safe="|".join(re.sub(r"[^A-Za-z0-9_.-]","_",x) for x in (species,gene,acc))
         rec.id=safe; rec.name=safe; rec.description=f"{species} {gene} {acc}"
         records.append((species,gene,rec))
         provenance.append({"species":species,"gene_name":gene,"protein_accession":acc,
@@ -167,6 +167,89 @@ def make_figures(variants,ranked,outdir):
         ax.set_title("Observed substitutions in analysed protein pairs")
         fig.tight_layout(); fig.savefig(fdir/"substitution_counts.png",dpi=220); plt.close(fig)
 
+
+def generate_manuscript(outdir, audit, variants, alignstats, ranked):
+    """Create a factual draft populated only from this run's output artifacts."""
+    lines = [
+        "---",
+        'title: "Comparative paleogenomic prioritization of mammoth-associated protein variants"',
+        'subtitle: "Automatically generated draft; author review required"',
+        "format:",
+        "  docx: default",
+        "  html: default",
+        "---",
+        "",
+        "# Abstract",
+        "",
+        f"This analysis retrieved {audit['retrieved_protein_records']} curator-specified protein records and identified {audit['reciprocal_best_hit_pairs']} reciprocal-best-hit protein pairs across the two input taxa. MAFFT alignments yielded {audit['amino_acid_substitutions']} amino-acid differences across {audit['aligned_pairs']} aligned pairs. These are descriptive computational outputs conditional on the supplied accession manifest; they do not establish adaptive causality or de-extinction feasibility. Complete the abstract after expert review.",
+        "",
+        "# Introduction",
+        "",
+        "The woolly mammoth (*Mammuthus primigenius*) provides a model for investigating evolutionary adaptation using ancient genomic evidence. Comparative analysis with living elephant relatives can prioritize hypotheses for further functional study. This workflow evaluates selected protein accessions and does not reconstruct a complete extinct genome.",
+        "",
+        "# Materials and methods",
+        "",
+        "## Sequence acquisition",
+        "",
+        "Protein sequences were retrieved from NCBI Entrez using the exact accessions supplied in the curator-reviewed manifest. Accession, source and sequence length are recorded in sequence_provenance.tsv.",
+        "",
+        "## Orthology candidate identification",
+        "",
+        "Protein sequences were searched in both directions using BLASTP. Reciprocal best hits were retained as candidate orthologous pairs. Reciprocal best hits are a heuristic and do not by themselves prove one-to-one orthology.",
+        "",
+        "## Alignment and substitutions",
+        "",
+        "Candidate pairs were aligned using MAFFT. Amino-acid differences were enumerated at alignment columns and ungapped sequence positions. See alignment_summary.tsv and amino_acid_substitutions.tsv.",
+        "",
+        "## Evidence prioritization",
+        "",
+        "Candidate evidence scores combine reciprocal-hit support, pairwise sequence identity and curator-provided trait/evidence values using a transparent weighted mean over available fields. Missing fields are reported. Scores are heuristic summaries, not probabilities or estimates of causal effects.",
+        "",
+        "# Results",
+        "",
+        f"The run processed **{audit['retrieved_protein_records']}** protein accessions, retained **{audit['reciprocal_best_hit_pairs']}** reciprocal-best-hit pairs and reported **{audit['amino_acid_substitutions']}** amino-acid differences. {audit['aligned_pairs']} protein pairs were aligned.",
+        "",
+        "## Candidate evidence ranking",
+        "",
+        "| Gene | Trait | Orthology | Identity | Trait support | Evidence quality | Heuristic score |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for _, row in ranked.iterrows():
+        def fmt(v):
+            return "NA" if pd.isna(v) else f"{float(v):.3f}"
+        lines.append("| " + " | ".join([
+            str(row.get("gene_name","")), str(row.get("trait","")).replace("|","/"),
+            fmt(row.get("orthology_confidence")), fmt(row.get("sequence_identity")),
+            fmt(row.get("trait_support")), fmt(row.get("evidence_quality")),
+            fmt(row.get("evidence_score"))
+        ]) + " |")
+    lines += [
+        "",
+        "## Figures",
+        "",
+        "![Candidate evidence ranking](figures/candidate_ranking.png)",
+        "",
+        "![Observed amino-acid differences](figures/substitution_counts.png)",
+        "",
+        "# Discussion",
+        "",
+        "These outputs describe sequence relationships within the supplied accession panel. A reciprocal best hit and an amino-acid substitution are not proof that a variant caused cold adaptation. Interpretation requires primary-source verification, broader taxon sampling, ancestral-state reconstruction where possible, domain/structure context, population-level evidence and functional validation.",
+        "",
+        "# Limitations",
+        "",
+        "The analysis is limited to the curated protein accessions supplied by the researcher. It does not authenticate ancient DNA, estimate contamination, call variants from raw reads, resolve paralogy comprehensively, or model phenotype. Accession selection and trait evidence require expert curation. Missing mammoth protein records cannot be replaced by treating SRA BioProject identifiers as protein accessions.",
+        "",
+        "# Data and code availability",
+        "",
+        "The workflow, parameters and generated tables should be archived with the exact repository commit. The input accession manifest and source records should accompany any publication.",
+        "",
+        "# Author review required",
+        "",
+        "Verify all accessions, citations, gene identities, alignments, scores, figures and interpretations before submission. This automatically generated draft is not a validated manuscript.",
+        ""
+    ]
+    (outdir/"manuscript_draft.qmd").write_text("\\n".join(lines), encoding="utf-8")
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--accessions",default="data/accessions.tsv")
@@ -186,6 +269,6 @@ def main():
            "warning":"Outputs depend on manually curated accession records. No nuclear mammoth reference assembly is inferred from SRA BioProject accessions.",
            "ranking":"Heuristic evidence summary, not a calibrated probability or demonstration of adaptive causality."}
     (out/"analysis_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
-    print(json.dumps(audit,indent=2))
+    generate_manuscript(out,audit,variants,alignstats,ranked)\n    print(json.dumps(audit,indent=2))
 
 if __name__=="__main__": main()
