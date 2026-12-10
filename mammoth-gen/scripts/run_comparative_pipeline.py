@@ -248,7 +248,7 @@ def generate_manuscript(outdir, audit, variants, alignstats, ranked):
         "Verify all accessions, citations, gene identities, alignments, scores, figures and interpretations before submission. This automatically generated draft is not a validated manuscript.",
         ""
     ]
-    (outdir/"manuscript_draft.qmd").write_text("\\n".join(lines), encoding="utf-8")
+    (outdir/"manuscript_draft.qmd").write_text("\n".join(lines), encoding="utf-8")
 
 def main():
     p=argparse.ArgumentParser()
