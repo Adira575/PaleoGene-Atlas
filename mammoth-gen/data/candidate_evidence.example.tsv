@@ -1,0 +1,4 @@
+gene_id	gene_name	orthology_confidence	sequence_identity	trait_support	evidence_quality	evidence_source
+SYNTHETIC_001	TRPV3	0.95	0.88	0.90	0.85	SYNTHETIC_TEST_ONLY
+SYNTHETIC_002	CANDIDATE_B	0.80	0.75	0.60	0.70	SYNTHETIC_TEST_ONLY
+SYNTHETIC_003	CANDIDATE_C	0.65	0.60	0.45	0.55	SYNTHETIC_TEST_ONLY

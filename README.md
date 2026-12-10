@@ -31,3 +31,9 @@ Scores are normalised to [0,1]. Sequence identity accepts 0–1 or 0–100. The 
 - Zoonomia Project: mammalian comparative genomics
 
 Orthology is not proof of identical function. Sequence similarity is not phenotype equivalence. Trait associations may be indirect, lineage-specific or confounded. Candidate rankings require expert review, primary-source verification and functional experiments. Example records are synthetic, not biological findings.
+
+## Mammoth-GEN: comparative paleogenomics workflow
+
+The `mammoth-gen/` directory contains the accession-driven woolly mammoth–Asian elephant comparative-protein workflow, including NCBI retrieval, reciprocal-best-hit BLASTP, MAFFT alignments, amino-acid substitution reporting, candidate evidence ranking, figures, a generated Quarto manuscript draft, and optional ancient-read helper scripts.
+
+Start here: [Mammoth-GEN README](mammoth-gen/README.md).

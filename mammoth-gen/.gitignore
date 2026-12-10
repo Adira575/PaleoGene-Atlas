@@ -1,0 +1,13 @@
+.nextflow*
+work/
+results/
+*.fastq
+*.fastq.gz
+*.bam
+*.cram
+*.vcf
+*.vcf.gz
+*.fasta
+*.fa
+*.fna
+*.faa
