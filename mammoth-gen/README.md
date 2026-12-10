@@ -22,7 +22,7 @@ NCBI search is a discovery aid, not automatic curation:
 python scripts/discover_accessions.py --genes TRPV3 --email YOUR_EMAIL --output accession_candidates.tsv
 ```
 
-Check every result's organism, gene, sequence, accession.version, source publication and record page. Copy verified accessions into `data/accessions.tsv` following `data/accessions.template.tsv`. The current `data/accessions.tsv` is intentionally header-only until verified accessions are supplied. Do not enter PRJNA/PRJDB project IDs in the protein accession field.
+Check each result's organism, gene, sequence, accession.version, source publication and record page. Copy verified accessions into `data/accessions.tsv` following `data/accessions.template.tsv`. The current `data/accessions.tsv` is intentionally header-only until verified accessions are supplied. Do not enter PRJNA/PRJDB project IDs in the protein accession field.
 
 Complete `data/candidate_traits.tsv` with evidence values on a 0–1 scale and primary-source citations. Leave unknown values blank rather than guessing.
 
@@ -34,23 +34,18 @@ export NCBI_EMAIL="you@example.org"
 nextflow run main.nf -profile docker
 ```
 
-Or pass `--email YOUR_EMAIL`. The container image must first be built locally. Results are published under `results/` and include:
-- Retrieved FASTA records and sequence provenance
-- BLASTP reciprocal-best-hit candidate pairs
-- MAFFT alignments and alignment summaries
-- Amino-acid substitutions with alignment and ungapped positions
-- Candidate evidence rankings with missing-evidence flags
-- PNG figures and an analysis audit JSON
-- `manuscript_draft.qmd`, populated with the actual run counts and candidate table
+Or pass `--email YOUR_EMAIL`. The container image must first be built locally. Results are published under `results/` and include sequence provenance, BLASTP reciprocal-best-hit candidate pairs, MAFFT alignments, amino-acid substitutions, alignment summaries, evidence rankings, figures, audit JSON and a manuscript draft.
 
-Render the generated draft after installing Quarto:
+## 4. Render the manuscript
+Install Quarto CLI, then run:
 
 ```bash
-quarto render results/manuscript_draft.qmd --to docx
-quarto render results/manuscript_draft.qmd --to html
+bash scripts/render_manuscript.sh
 ```
 
-## 4. Optional ancient raw-read workflow
+This renders the generated draft to DOCX and HTML. Review and edit the manuscript, verify citations and ensure all statements match the analysis outputs before submission.
+
+## 5. Optional ancient raw-read workflow
 A separate helper downloads selected SRA run accessions using SRA Toolkit:
 
 ```bash
@@ -88,4 +83,4 @@ The current pipeline does not perform raw-read authentication, de novo mammoth a
 The manuscript is a draft, not an automatically validated paper. Check every accession, result, citation, figure, author statement and journal policy. No automated system can guarantee peer-review acceptance or submit on the authors' behalf without their approval.
 
 ## Reproducibility
-Record the repository commit, input manifests, exact accession versions, retrieval date, primary source, container build, tool versions and parameters. The CI workflow checks Python syntax and unit tests; it does not validate biological conclusions.
+Record the repository commit, input manifests, exact accession versions, retrieval date, primary source, container build, tool versions and parameters. GitHub Actions CI checks Python syntax and unit tests; it does not validate biological conclusions.
