@@ -1,0 +1,53 @@
+---
+title: "Computational prioritization of mammoth-associated cold-adaptation variants through comparative paleogenomics"
+subtitle: "A reproducible evidence-integration framework"
+author:
+  - name: "Author name to be completed"
+    affiliation: "Affiliation to be confirmed"
+format:
+  docx: default
+  html: default
+  pdf: default
+bibliography: references.bib
+---
+
+# Abstract
+
+*Complete only after real analyses have been run. Do not insert expected or synthetic results.*
+
+## Introduction
+Introduce de-extinction, ancient DNA and the distinction between an extinct genome and an engineered proxy. State the knowledge gap and research question.
+
+## Materials and methods
+### Data sources and accession verification
+Report exact accessions, assembly versions, identifiers, retrieval dates and checksums.
+
+### Orthology and sequence comparison
+Describe orthology criteria, alignment method, parameters, quality filters and ambiguous-region handling.
+
+### Variant and functional evidence
+Describe substitution identification, ancestral-state assignment (if supported) and primary sources for trait associations.
+
+### Evidence prioritization
+Report formula, weights, missing-data policy and sensitivity analyses. Scores are heuristic rankings, not probabilities.
+
+### Reproducibility
+Provide software versions, workflow commit, container digests, parameters and data availability.
+
+## Results
+*Populate exclusively from validated outputs. Distinguish newly computed results from published findings.*
+
+## Discussion
+Interpret evidence conservatively. Address uncertainty in ancient DNA, orthology, gene function, lineage-specific effects and phenotype inference.
+
+## Limitations
+Discuss coverage, reference bias, incomplete assemblies, contamination/damage where relevant, incomplete functional evidence and the inability of computational prioritization to establish causality.
+
+## Conclusion
+Summarize supported findings and experimental validation needs.
+
+## Data and code availability
+Provide stable repository commit and data accessions.
+
+## Author contributions, funding and conflicts of interest
+Complete accurately before submission.
