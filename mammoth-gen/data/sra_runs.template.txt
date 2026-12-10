@@ -1,0 +1,3 @@
+# One verified SRA run accession per line (for example SRR...).
+# Select runs from the relevant BioProject/SRA experiment records after checking sample metadata.
+# Do not put BioProject accessions such as PRJNA31119 here; this file expects run accessions.
