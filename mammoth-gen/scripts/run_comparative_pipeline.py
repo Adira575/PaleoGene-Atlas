@@ -269,6 +269,7 @@ def main():
            "warning":"Outputs depend on manually curated accession records. No nuclear mammoth reference assembly is inferred from SRA BioProject accessions.",
            "ranking":"Heuristic evidence summary, not a calibrated probability or demonstration of adaptive causality."}
     (out/"analysis_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
-    generate_manuscript(out,audit,variants,alignstats,ranked)\n    print(json.dumps(audit,indent=2))
+    generate_manuscript(out,audit,variants,alignstats,ranked)
+    print(json.dumps(audit,indent=2))
 
 if __name__=="__main__": main()
