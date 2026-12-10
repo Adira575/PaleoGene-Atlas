@@ -1,0 +1,16 @@
+project:
+  name: Mammoth-GEN
+  focal_species: Mammuthus primigenius
+  comparison_species: Elephas maximus
+  research_question: "Which mammoth-associated variants merit further functional investigation?"
+analysis:
+  scoring_method: transparent_weighted_heuristic
+  weights:
+    orthology_confidence: 0.30
+    sequence_identity: 0.20
+    trait_support: 0.30
+    evidence_quality: 0.20
+reporting:
+  distinguish_synthetic_from_observed_data: true
+  require_source_for_each_candidate: true
+  do_not_interpret_score_as_probability: true
